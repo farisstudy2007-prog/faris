@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fajr-First Study &amp; Training Command Schedule</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-card {
+      animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .bg-grid-pattern {
+      background-image: linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-grid-pattern selection:bg-sky-500 selection:text-white">
+
+  <!-- Ambient Top Glow -->
+  <div class="pointer-events-none fixed inset-x-0 top-0 h-80 bg-gradient-to-b from-sky-500/10 via-emerald-500/5 to-transparent blur-3xl"></div>
+
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Header & Controls -->
+    <header class="glass-panel rounded-2xl p-5 sm:p-6 shadow-2xl animate-card">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/25 text-amber-300 text-xs font-medium tracking-wide">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+              <span>MOSQUE FAJR &bull; DAILY RUN &bull; PPLU + SQUASH &bull; STUDY + SOLVE DAILY</span>
+            </div>
+            <button id="openSyncModalBtn" type="button" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 text-xs font-semibold transition cursor-pointer">
+              <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="syncStatusText">Cloud Sync</span>
+            </button>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+            Study &amp; Training <span class="bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">Command Schedule</span>
+          </h1>
+          <p class="text-sm sm:text-base text-slate-400 max-w-3xl">
+            Every single day pairs <span class="text-slate-200 font-medium">Studying + Solving</span>: <span class="text-slate-200 font-medium">Sheets &amp; PAs (2.0h)</span>, <span class="text-slate-200 font-medium">Lectures &amp; Tutorials (1.5h)</span>, and <span class="text-slate-200 font-medium">German Videos (0.5h)</span> around Mosque Fajr, daily runs, 4x/wk PPLU gym, and 2x/wk squash.
+          </p>
+        </div>
+
+        <!-- Study Cap Toggle + Focus Timer -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="bg-slate-950/90 p-1.5 rounded-xl border border-slate-800 flex items-center gap-1">
+            <button id="cap6Btn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all duration-200 cursor-pointer">
+              Max 6h / Day
+            </button>
+            <button id="cap8Btn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-400 text-slate-950 shadow transition-all duration-200 cursor-pointer">
+              Max 8h / Day
+            </button>
+          </div>
+
+          <button id="pomodoroToggleBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
+            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"></path>
+            </svg>
+            <span id="timerDisplay" class="font-mono">50:00</span>
+            <span id="timerActionLabel" class="text-[11px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/30">Start</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overall Progress & Cap Summary -->
+      <div class="mt-6 pt-5 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+        <div class="md:col-span-2 space-y-2">
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span class="text-slate-300 font-medium">Total Handwritten Backlog Completion (50 Items &bull; 91.0h)</span>
+            <span id="overallProgressText" class="font-mono font-bold text-sky-400">0 / 50 Done (0%)</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+            <div id="overallProgressBar" class="h-full rounded-full bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 px-4 py-3 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Active Study Mode</div>
+            <div id="capModeLabel" class="text-sm font-bold text-emerald-400 mt-0.5">8h Max &bull; Study + Solve Daily</div>
+          </div>
+          <div id="estimatedFinishBadge" class="text-right font-mono text-xs text-slate-300 bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800">
+            14 Days (2 Wks)
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout: Sidebar (Backlog) + Schedule -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Column: Subject Breakdown & Interactive Checklist -->
+      <aside class="lg:col-span-4 space-y-5">
+        <div class="glass-panel rounded-2xl p-5 shadow-xl animate-card">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              Subject Backlog Tracker
+            </h2>
+            <button id="resetProgressBtn" type="button" class="text-xs text-slate-400 hover:text-rose-400 transition cursor-pointer">
+              Reset
+            </button>
+          </div>
+
+          <div id="subjectSummaryList" class="space-y-4"></div>
+        </div>
+
+        <!-- Non-Negotiable Anchors Card -->
+        <div class="glass-panel rounded-2xl p-5 shadow-xl animate-card space-y-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Daily &amp; Weekly Anchors</h3>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1 w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+              <span><strong class="text-amber-300">Fajr in the Mosque:</strong> Daily dawn anchor before morning study starts.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1 w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+              <span><strong class="text-emerald-300">Daily Run:</strong> 30–40 min run right after Fajr every day.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1 w-2 h-2 rounded-full bg-purple-400 shrink-0"></span>
+              <span><strong class="text-purple-300">Gym 4x/wk (PPLU):</strong> Sat Push &bull; Sun Pull &bull; Tue Legs &bull; Wed Upper.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1 w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>
+              <span><strong class="text-cyan-300">Squash 2x/wk:</strong> Mon &amp; Fri court sessions (Thu active recovery).</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Right Column: Multi-Week Day Tabs & Animated Timeline -->
+      <main class="lg:col-span-8 space-y-5">
+        <!-- Week Switcher + Day Selector -->
+        <div class="glass-panel rounded-2xl p-4 shadow-xl animate-card space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+            <div class="flex items-center gap-2">
+              <button id="week1Btn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition cursor-pointer">
+                Week 1 (52.5h)
+              </button>
+              <button id="week2Btn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800 transition cursor-pointer">
+                Week 2 (38.5h)
+              </button>
+            </div>
+            <span id="weekSubtitle" class="text-xs text-slate-400 font-medium">Week 1 — Daily Study + Solve Rhythm</span>
+          </div>
+
+          <div id="dayTabsContainer" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+        </div>
+
+        <!-- Active Day Content Container -->
+        <div id="scheduleContentArea" class="space-y-5"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Cross-Device Sync Modal -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-5 border border-slate-700/80">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-white">iPad &amp; Laptop Sync</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Use the same Sync Room Key on both devices for instant live updates.</p>
+        </div>
+        <button id="closeSyncModalBtn" type="button" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label for="syncRoomInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+          Shared Sync Room Key
+        </label>
+        <div class="flex gap-2">
+          <input id="syncRoomInput" type="text" placeholder="e.g., fajr-sprint-2026" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white font-mono focus:outline-none focus:border-sky-400" />
+          <button id="saveSyncRoomBtn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs sm:text-sm font-bold transition cursor-pointer">
+            Connect
+          </button>
+        </div>
+        <p id="syncModalStatus" class="text-xs text-emerald-400 font-medium"></p>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Manual Backup Code</span>
+          <button id="copyBackupCodeBtn" type="button" class="text-xs text-sky-400 hover:text-sky-300 font-semibold cursor-pointer">
+            Copy Code
+          </button>
+        </div>
+        <textarea id="backupCodeBox" rows="3" placeholder="Paste backup code here to restore..." class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 font-mono focus:outline-none focus:border-sky-400"></textarea>
+        <div class="flex justify-end">
+          <button id="restoreBackupBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
+            Restore From Code
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 border border-sky-400/40 text-xs sm:text-sm text-white shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Backlog from handwritten note:
+    // - Sheets & CS PAs: 2.0h each
+    // - Lectures & Tutorials (all subjects): 1.5h each
+    // - German Videos (16): 0.5h each (8.0h total)
+    const BACKLOG_ITEMS = [
+      // CS: 5 PA (2.0h) + 3 Tutorial (1.5h)
+      { id: 'cs-pa-1', subject: 'CS', title: 'CS — PA 1 (Solve • 2h)', est6: 2.0, est8: 2.0 },
+      { id: 'cs-pa-2', subject: 'CS', title: 'CS — PA 2 (Solve • 2h)', est6: 2.0, est8: 2.0 },
+      { id: 'cs-pa-3', subject: 'CS', title: 'CS — PA 3 (Solve • 2h)', est6: 2.0, est8: 2.0 },
+      { id: 'cs-pa-4', subject: 'CS', title: 'CS — PA 4 (Solve • 2h)', est6: 2.0, est8: 2.0 },
+      { id: 'cs-pa-5', subject: 'CS', title: 'CS — PA 5 (Solve • 2h)', est6: 2.0, est8: 2.0 },
+      { id: 'cs-tut-1', subject: 'CS', title: 'CS — Tutorial 1 (1.5h)', est6: 1.5, est8: 1.5 },
+      { id: 'cs-tut-2', subject: 'CS', title: 'CS — Tutorial 2 (1.5h)', est6: 1.5, est8: 1.5 },
+      { id: 'cs-tut-3', subject: 'CS', title: 'CS — Tutorial 3 (1.5h)', est6: 1.5, est8: 1.5 },
+
+      // Math: 4 Sheets (2.0h) + 10 Tutorial (1.5h)
+      { id: 'math-sh-1', subject: 'Math', title: 'Math — Sheet 1 (Solve • 2h)', est6: 2.0, est8: 2.0 },
+      { id: 'math-sh-2', subject: 'Math', title: 'Math — Sheet 2 (Solve • 2h)', est6: 2.0, est8: 2.0 },
+      { id: 'math-sh-3', subject: 'Math', title: 'Math — Sheet 3 (Solve • 2h)', est6: 2.0, est8: 2.0 },
+      { id: 'math-sh-4', subject: 'Math', title: 'Math — Sheet 4 (Solve • 2h)', est6: 2.0, est8: 2.0 },
+      { id: 'math-tut-1', subject: 'Math', title: 'Math — Tutorial 1 (1.5h)', est6: 1.5, est8: 1.5 },
+      { id: 'math-tut-2', subject: 'Math', title: 'Math — Tutorial 2 (1.5h)', est6: 1.5, est8: 1.5 },
+      { id: 'math-tut-3', subject: 'Math', title: 'Math — Tutorial 3 (1.5h)', est6: 1.5, est8: 1.5 },
+      { id: 'math-tut-4', subject: 'Math', title: 'Math — Tutorial 4 (1.5h)', est6: 1.5, est8: 1.5 },
+      { id: 'math-tut-5', subject: 'Math', title: 'Math — Tutorial 5 (1.5h)', est6: 1.5, est8: 1.5 },
+      { id: 'math-tut-6', subject: 'Math', title: 'Math — Tutorial 6 (1.5h)', est6: 1.5, est8: 1.5 },
+      { id: 'math-tut-7', subject: 'Math', title: 'Math — Tutorial 7 (1.5h)', est6: 1.5, est8: 1.5 },
+      { id: 'math-tut-8', subject: 'Math', title: 'Math — Tutorial 8 (1.5h)', est6: 1.5, est8: 1.5 },
+      { id: 'math-tut-9', subject: 'Math', title: 'Math — Tutorial 9 (1.5h)', est6: 1.5, est8: 1.5 },
+      { id: 'math-tut-10', subject: 'Math', title: 'Math — Tutorial 10 (1.5h)', est6: 1.5, est8: 1.5 },
+
+      // German: 16 Videos @ 0.5h each
+      ...Array.from({ length: 16 }, (_, i) => ({
+        id: `ger-vid-${i + 1}`,
+        subject: 'German',
+        title: `German — Video ${i + 1} (Study • 0.5h)`,
+        est6: 0.5,
+        est8: 0.5
+      })),
+
+      // Elect: 6 Lectures (1.5h) + 6 Sheets (2.0h)
+      ...Array.from({ length: 6 }, (_, i) => ({
+        id: `elect-lec-${i + 1}`,
+        subject: 'Elect',
+        title: `Elect — Lecture ${i + 1} (Study • 1.5h)`,
+        est6: 1.5,
+        est8: 1.5
+      })),
+      ...Array.from({ length: 6 }, (_, i) => ({
+        id: `elect-sh-${i + 1}`,
+        subject: 'Elect',
+        title: `Elect — Sheet ${i + 1} (Solve • 2h)`,
+        est6: 2.0,
+        est8: 2.0
+      })),
+
+      // Physics: 7 Lectures (1.5h) + 7 Sheets (2.0h)
+      ...Array.from({ length: 7 }, (_, i) => ({
+        id: `phys-lec-${i + 1}`,
+        subject: 'Physics',
+        title: `Physics — Lecture ${i + 1} (Study • 1.5h)`,
+        est6: 1.5,
+        est8: 1.5
+      })),
+      ...Array.from({ length: 7 }, (_, i) => ({
+        id: `phys-sh-${i + 1}`,
+        subject: 'Physics',
+        title: `Physics — Sheet ${i + 1} (Solve • 2h)`,
+        est6: 2.0,
+        est8: 2.0
+      }))
+    ];
+
+    const SUBJECT_META = {
+      CS:      { label: 'Computer Science (5 PA + 3 Tut)', color: 'bg-sky-400',     text: 'text-sky-300',     badge: 'bg-sky-500/15 border-sky-400/30 text-sky-300' },
+      Math:    { label: 'Mathematics (4 Sheets + 10 Tut)', color: 'bg-indigo-400',  text: 'text-indigo-300',  badge: 'bg-indigo-500/15 border-indigo-400/30 text-indigo-300' },
+      German:  { label: 'German (16 Videos @ 0.5h)',       color: 'bg-amber-400',   text: 'text-amber-300',   badge: 'bg-amber-500/15 border-amber-400/30 text-amber-300' },
+      Elect:   { label: 'Electronics (6 Lec + 6 Sheets)',   color: 'bg-emerald-400', text: 'text-emerald-300', badge: 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300' },
+      Physics: { label: 'Physics (7 Lec + 7 Sheets)',       color: 'bg-rose-400',    text: 'text-rose-300',    badge: 'bg-rose-500/15 border-rose-400/30 text-rose-300' }
+    };
+
+    // Every single day combines BOTH [STUDY] and [SOLVE] blocks within 6h or 8h max
+    const MULTI_WEEK_SCHEDULE = [
+      {
+        week: 1,
+        label: 'Week 1 — Daily Study + Solve Rhythm (52.5h)',
+        days: [
+          {
+            key: 'Sat',
+            label: 'Saturday (W1)',
+            short: 'Sat',
+            trainingBadge: 'Gym: Push (PPLU #1) + Daily Run',
+            focusTheme: 'Study: Physics Lec 1 & German 1–2 • Solve: CS PA 1 & Physics Sheet 1',
+            blocks: [
+              { time: '05:15 – 06:00', title: 'Fajr Prayer in the Mosque + Morning Adhkar', category: 'spiritual', duration: '45m', taskIds: [] },
+              { time: '06:00 – 06:35', title: 'Daily Morning Run (Zone 2)', category: 'fitness', duration: '35m', taskIds: [] },
+              { time: '07:30 – 09:00', title: '[STUDY] Physics Lecture 1 (1.5h)', category: 'study', subject: 'Physics', hours6: 1.5, hours8: 1.5, taskIds: ['phys-lec-1'] },
+              { time: '09:15 – 11:15', title: '[SOLVE] CS PA 1 (2.0h)', category: 'study', subject: 'CS', hours6: 2.0, hours8: 2.0, taskIds: ['cs-pa-1'] },
+              { time: '12:30 – 14:30', title: '[SOLVE] Physics Sheet 1 (2.0h)', category: 'study', subject: 'Physics', hours6: 2.0, hours8: 2.0, taskIds: ['phys-sh-1'] },
+              { time: '16:30 – 17:45', title: 'Gym — Push Day (Chest, Shoulders, Triceps)', category: 'fitness', duration: '1h 15m', taskIds: [] },
+              { time: '19:30 – 20:30', title: '[STUDY] German Video 1 (0.5h) + Video 2 (0.5h in 8h mode)', category: 'study', subject: 'German', hours6: 0.5, hours8: 1.0, taskIds: ['ger-vid-1', 'ger-vid-2'] }
+            ]
+          },
+          {
+            key: 'Sun',
+            label: 'Sunday (W1)',
+            short: 'Sun',
+            trainingBadge: 'Gym: Pull (PPLU #2) + Daily Run',
+            focusTheme: 'Study: Elect Lec 1 & German 3–4 • Solve: Math Sheet 1 & Elect Sheet 1',
+            blocks: [
+              { time: '05:15 – 06:00', title: 'Fajr Prayer in the Mosque + Qur’an', category: 'spiritual', duration: '45m', taskIds: [] },
+              { time: '06:00 – 06:35', title: 'Daily Morning Run', category: 'fitness', duration: '35m', taskIds: [] },
+              { time: '07:30 – 09:00', title: '[STUDY] Elect Lecture 1 (1.5h)', category: 'study', subject: 'Elect', hours6: 1.5, hours8: 1.5, taskIds: ['elect-lec-1'] },
+              { time: '09:15 – 11:15', title: '[SOLVE] Math Sheet 1 (2.0h)', category: 'study', subject: 'Math', hours6: 2.0, hours8: 2.0, taskIds: ['math-sh-1'] },
+              { time: '12:30 – 14:30', title: '[SOLVE] Elect Sheet 1 (2.0h)', category: 'study', subject: 'Elect', hours6: 2.0, hours8: 2.0, taskIds: ['elect-sh-1'] },
+              { time: '16:30 – 17:45', title: 'Gym — Pull Day (Back, Rear Delts, Biceps)', category: 'fitness', duration: '1h 15m', taskIds: [] },
+              { time: '19:30 – 20:30', title: '[STUDY] German Video 3 (0.5h) + Video 4 (0.5h in 8h mode)', category: 'study', subject: 'German', hours6: 0.5, hours8: 1.0, taskIds: ['ger-vid-3', 'ger-vid-4'] }
+            ]
+          },
+          {
+            key: 'Mon',
+            label: 'Monday (W1)',
+            short: 'Mon',
+            trainingBadge: 'Squash Session #1 + Daily Run',
+            focusTheme: 'Study: Physics Lec 2 & German 5–6 • Solve: CS PA 2 & CS Tutorial 1',
+            blocks: [
+              { time: '05:15 – 06:00', title: 'Fajr Prayer in the Mosque', category: 'spiritual', duration: '45m', taskIds: [] },
+              { time: '06:00 – 06:30', title: 'Daily Morning Run (Recovery Pace)', category: 'fitness', duration: '30m', taskIds: [] },
+              { time: '07:30 – 09:00', title: '[STUDY] Physics Lecture 2 (1.5h)', category: 'study', subject: 'Physics', hours6: 1.5, hours8: 1.5, taskIds: ['phys-lec-2'] },
+              { time: '09:15 – 11:15', title: '[SOLVE] CS PA 2 (2.0h)', category: 'study', subject: 'CS', hours6: 2.0, hours8: 2.0, taskIds: ['cs-pa-2'] },
+              { time: '12:30 – 14:00', title: '[SOLVE] CS Tutorial 1 (1.5h)', category: 'study', subject: 'CS', hours6: 1.5, hours8: 1.5, taskIds: ['cs-tut-1'] },
+              { time: '17:00 – 18:15', title: 'Squash Session #1 (Court Drills & Match)', category: 'fitness', duration: '1h 15m', taskIds: [] },
+              { time: '19:30 – 20:30', title: '[STUDY] German Videos 5 & 6 (2 × 0.5h = 1.0h)', category: 'study', subject: 'German', hours6: 1.0, hours8: 1.0, taskIds: ['ger-vid-5', 'ger-vid-6'] }
+            ]
+          },
+          {
+            key: 'Tue',
+            label: 'Tuesday (W1)',
+            short: 'Tue',
+            trainingBadge: 'Gym: Legs (PPLU #3) + Daily Run',
+            focusTheme: 'Study: Elect Lec 2 & German 7–8 • Solve: Physics Sheet 2 & Math Tut 1',
+            blocks: [
+              { time: '05:15 – 06:00', title: 'Fajr Prayer in the Mosque', category: 'spiritual', duration: '45m', taskIds: [] },
+              { time: '06:00 – 06:30', title: 'Daily Morning Run (Pre-Legs Shakeout)', category: 'fitness', duration: '30m', taskIds: [] },
+              { time: '07:30 – 09:00', title: '[STUDY] Elect Lecture 2 (1.5h)', category: 'study', subject: 'Elect', hours6: 1.5, hours8: 1.5, taskIds: ['elect-lec-2'] },
+              { time: '09:15 – 11:15', title: '[SOLVE] Physics Sheet 2 (2.0h)', category: 'study', subject: 'Physics', hours6: 2.0, hours8: 2.0, taskIds: ['phys-sh-2'] },
+              { time: '12:30 – 14:00', title: '[SOLVE] Math Tutorial 1 (1.5h)', category: 'study', subject: 'Math', hours6: 1.5, hours8: 1.5, taskIds: ['math-tut-1'] },
+              { time: '16:30 – 17:45', title: 'Gym — Legs Day (Squats, RDLs, Calves)', category: 'fitness', duration: '1h 15m', taskIds: [] },
+              { time: '19:30 – 20:30', title: '[STUDY] German Videos 7 & 8 (2 × 0.5h = 1.0h)', category: 'study', subject: 'German', hours6: 1.0, hours8: 1.0, taskIds: ['ger-vid-7', 'ger-vid-8'] }
+            ]
+          },
+          {
+            key: 'Wed',
+            label: 'Wednesday (W1)',
+            short: 'Wed',
+            trainingBadge: 'Gym: Upper (PPLU #4) + Daily Run',
+            focusTheme: 'Study: Physics Lec 3 & German 9–10 • Solve: CS PA 3 & Elect Sheet 2',
+            blocks: [
+              { time: '05:15 – 06:00', title: 'Fajr Prayer in the Mosque', category: 'spiritual', duration: '45m', taskIds: [] },
+              { time: '06:00 – 06:35', title: 'Daily Morning Run', category: 'fitness', duration: '35m', taskIds: [] },
+              { time: '07:30 – 09:00', title: '[STUDY] Physics Lecture 3 (1.5h)', category: 'study', subject: 'Physics', hours6: 1.5, hours8: 1.5, taskIds: ['phys-lec-3'] },
+              { time: '09:15 – 11:15', title: '[SOLVE] CS PA 3 (2.0h)', category: 'study', subject: 'CS', hours6: 2.0, hours8: 2.0, taskIds: ['cs-pa-3'] },
+              { time: '12:30 – 14:30', title: '[SOLVE] Elect Sheet 2 (2.0h)', category: 'study', subject: 'Elect', hours6: 2.0, hours8: 2.0, taskIds: ['elect-sh-2'] },
+              { time: '16:30 – 17:45', title: 'Gym — Upper Body (PPLU #4 Complete)', category: 'fitness', duration: '1h 15m', taskIds: [] },
+              { time: '19:30 – 20:30', title: '[STUDY] German Video 9 (0.5h) + Video 10 (0.5h in 8h mode)', category: 'study', subject: 'German', hours6: 0.5, hours8: 1.0, taskIds: ['ger-vid-9', 'ger-vid-10'] }
+            ]
+          },
+          {
+            key: 'Thu',
+            label: 'Thursday (W1)',
+            short: 'Thu',
+            trainingBadge: 'Daily Run Only (Gym & Squash Rest)',
+            focusTheme: 'Study: Elect Lec 3 & German 11–12 • Solve: Math Sheet 2 & Math Tut 2',
+            blocks: [
+              { time: '05:15 – 06:00', title: 'Fajr Prayer in the Mosque', category: 'spiritual', duration: '45m', taskIds: [] },
+              { time: '06:00 – 06:40', title: 'Daily Morning Run (Tempo / Strides)', category: 'fitness', duration: '40m', taskIds: [] },
+              { time: '07:30 – 09:00', title: '[STUDY] Elect Lecture 3 (1.5h)', category: 'study', subject: 'Elect', hours6: 1.5, hours8: 1.5, taskIds: ['elect-lec-3'] },
+              { time: '09:15 – 11:15', title: '[SOLVE] Math Sheet 2 (2.0h)', category: 'study', subject: 'Math', hours6: 2.0, hours8: 2.0, taskIds: ['math-sh-2'] },
+              { time: '12:30 – 14:00', title: '[SOLVE] Math Tutorial 2 (1.5h)', category: 'study', subject: 'Math', hours6: 1.5, hours8: 1.5, taskIds: ['math-tut-2'] },
+              { time: '18:30 – 19:30', title: '[STUDY] German Videos 11 & 12 (2 × 0.5h = 1.0h)', category: 'study', subject: 'German', hours6: 1.0, hours8: 1.0, taskIds: ['ger-vid-11', 'ger-vid-12'] }
+            ]
+          },
+          {
+            key: 'Fri',
+            label: 'Friday (W1)',
+            short: 'Fri',
+            trainingBadge: 'Jumu’ah + Squash #2 + Daily Run',
+            focusTheme: 'Study: Physics Lec 4 & German 13–14 • Solve: Physics Sheet 3 & CS Tut 2',
+            blocks: [
+              { time: '05:15 – 06:00', title: 'Fajr Prayer in the Mosque + Surah Al-Kahf', category: 'spiritual', duration: '45m', taskIds: [] },
+              { time: '06:00 – 06:35', title: 'Daily Morning Run', category: 'fitness', duration: '35m', taskIds: [] },
+              { time: '07:30 – 09:00', title: '[STUDY] Physics Lecture 4 (1.5h)', category: 'study', subject: 'Physics', hours6: 1.5, hours8: 1.5, taskIds: ['phys-lec-4'] },
+              { time: '09:15 – 11:15', title: '[SOLVE] Physics Sheet 3 (2.0h)', category: 'study', subject: 'Physics', hours6: 2.0, hours8: 2.0, taskIds: ['phys-sh-3'] },
+              { time: '11:45 – 13:15', title: 'Jumu’ah Prayer in the Mosque', category: 'spiritual', duration: '1h 30m', taskIds: [] },
+              { time: '14:00 – 15:30', title: '[SOLVE] CS Tutorial 2 (1.5h)', category: 'study', subject: 'CS', hours6: 1.5, hours8: 1.5, taskIds: ['cs-tut-2'] },
+              { time: '17:30 – 18:45', title: 'Squash Session #2', category: 'fitness', duration: '1h 15m', taskIds: [] },
+              { time: '19:30 – 20:30', title: '[STUDY] German Videos 13 & 14 (2 × 0.5h = 1.0h)', category: 'study', subject: 'German', hours6: 1.0, hours8: 1.0, taskIds: ['ger-vid-13', 'ger-vid-14'] }
+            ]
+          }
+        ]
+      },
+      {
+        week: 2,
+        label: 'Week 2 — Finishing Every Subject (38.5h)',
+        days: [
+          {
+            key: 'Sat',
+            label: 'Saturday (W2)',
+            short: 'Sat',
+            trainingBadge: 'Gym: Push (PPLU #1) + Daily Run',
+            focusTheme: 'Study: Elect Lec 4 & German 15–16 • Solve: CS PA 4 & Elect Sheet 3',
+            blocks: [
+              { time: '05:15 – 06:00', title: 'Fajr Prayer in the Mosque', category: 'spiritual', duration: '45m', taskIds: [] },
+              { time: '06:00 – 06:35', title: 'Daily Morning Run', category: 'fitness', duration: '35m', taskIds: [] },
+              { time: '07:30 – 09:00', title: '[STUDY] Elect Lecture 4 (1.5h)', category: 'study', subject: 'Elect', hours6: 1.5, hours8: 1.5, taskIds: ['elect-lec-4'] },
+              { time: '09:15 – 11:15', title: '[SOLVE] CS PA 4 (2.0h)', category: 'study', subject: 'CS', hours6: 2.0, hours8: 2.0, taskIds: ['cs-pa-4'] },
+              { time: '12:30 – 14:30', title: '[SOLVE] Elect Sheet 3 (2.0h)', category: 'study', subject: 'Elect', hours6: 2.0, hours8: 2.0, taskIds: ['elect-sh-3'] },
+              { time: '16:30 – 17:45', title: 'Gym — Push Day', category: 'fitness', duration: '1h 15m', taskIds: [] },
+              { time: '19:30 – 20:30', title: '[STUDY] German Videos 15 & 16 (All 16 German Vids Done!)', category: 'study', subject: 'German', hours6: 0.5, hours8: 1.0, taskIds: ['ger-vid-15', 'ger-vid-16'] }
+            ]
+          },
+          {
+            key: 'Sun',
+            label: 'Sunday (W2)',
+            short: 'Sun',
+            trainingBadge: 'Gym: Pull (PPLU #2) + Daily Run',
+            focusTheme: 'Study: Physics Lec 5 • Solve: Math Sheet 3 & Physics Sheet 4',
+            blocks: [
+              { time: '05:15 – 06:00', title: 'Fajr Prayer in the Mosque', category: 'spiritual', duration: '45m', taskIds: [] },
+              { time: '06:00 – 06:35', title: 'Daily Morning Run', category: 'fitness', duration: '35m', taskIds: [] },
+              { time: '07:30 – 09:00', title: '[STUDY] Physics Lecture 5 (1.5h)', category: 'study', subject: 'Physics', hours6: 1.5, hours8: 1.5, taskIds: ['phys-lec-5'] },
+              { time: '09:15 – 11:15', title: '[SOLVE] Math Sheet 3 (2.0h)', category: 'study', subject: 'Math', hours6: 2.0, hours8: 2.0, taskIds: ['math-sh-3'] },
+              { time: '12:30 – 14:30', title: '[SOLVE] Physics Sheet 4 (2.0h)', category: 'study', subject: 'Physics', hours6: 2.0, hours8: 2.0, taskIds: ['phys-sh-4'] },
+              { time: '16:30 – 17:45', title: 'Gym — Pull Day', category: 'fitness', duration: '1h 15m', taskIds: [] }
+            ]
+          },
+          {
+            key: 'Mon',
+            label: 'Monday (W2)',
+            short: 'Mon',
+            trainingBadge: 'Squash Session #1 + Daily Run',
+            focusTheme: 'Study: Elect Lec 5 • Solve: Final CS PA 5, CS Tut 3 & Math Tut 3',
+            blocks: [
+              { time: '05:15 – 06:00', title: 'Fajr Prayer in the Mosque', category: 'spiritual', duration: '45m', taskIds: [] },
+              { time: '06:00 – 06:30', title: 'Daily Morning Run', category: 'fitness', duration: '30m', taskIds: [] },
+              { time: '07:30 – 09:00', title: '[STUDY] Elect Lecture 5 (1.5h)', category: 'study', subject: 'Elect', hours6: 1.5, hours8: 1.5, taskIds: ['elect-lec-5'] },
+              { time: '09:15 – 11:15', title: '[SOLVE] Final CS PA 5 (2.0h — All CS PAs Done!)', category: 'study', subject: 'CS', hours6: 2.0, hours8: 2.0, taskIds: ['cs-pa-5'] },
+              { time: '12:30 – 14:00', title: '[SOLVE] CS Tutorial 3 (1.5h — All CS Done!)', category: 'study', subject: 'CS', hours6: 1.5, hours8: 1.5, taskIds: ['cs-tut-3'] },
+              { time: '17:00 – 18:15', title: 'Squash Session #1', category: 'fitness', duration: '1h 15m', taskIds: [] },
+              { time: '19:30 – 21:00', title: '[SOLVE] Math Tutorial 3 (1.5h in 8h mode / 1h starter in 6h)', category: 'study', subject: 'Math', hours6: 1.0, hours8: 1.5, taskIds: ['math-tut-3'] }
+            ]
+          },
+          {
+            key: 'Tue',
+            label: 'Tuesday (W2)',
+            short: 'Tue',
+            trainingBadge: 'Gym: Legs (PPLU #3) + Daily Run',
+            focusTheme: 'Study: Physics Lec 6 • Solve: Elect Sheet 4 & Math Tut 4–5',
+            blocks: [
+              { time: '05:15 – 06:00', title: 'Fajr Prayer in the Mosque', category: 'spiritual', duration: '45m', taskIds: [] },
+              { time: '06:00 – 06:30', title: 'Daily Morning Run', category: 'fitness', duration: '30m', taskIds: [] },
+              { time: '07:30 – 09:00', title: '[STUDY] Physics Lecture 6 (1.5h)', category: 'study', subject: 'Physics', hours6: 1.5, hours8: 1.5, taskIds: ['phys-lec-6'] },
+              { time: '09:15 – 11:15', title: '[SOLVE] Elect Sheet 4 (2.0h)', category: 'study', subject: 'Elect', hours6: 2.0, hours8: 2.0, taskIds: ['elect-sh-4'] },
+              { time: '12:30 – 14:00', title: '[SOLVE] Math Tutorial 4 (1.5h)', category: 'study', subject: 'Math', hours6: 1.5, hours8: 1.5, taskIds: ['math-tut-4'] },
+              { time: '16:30 – 17:45', title: 'Gym — Legs Day', category: 'fitness', duration: '1h 15m', taskIds: [] },
+              { time: '19:30 – 21:00', title: '[SOLVE] Math Tutorial 5 (1.5h in 8h mode / 1h in 6h)', category: 'study', subject: 'Math', hours6: 1.0, hours8: 1.5, taskIds: ['math-tut-5'] }
+            ]
+          },
+          {
+            key: 'Wed',
+            label: 'Wednesday (W2)',
+            short: 'Wed',
+            trainingBadge: 'Gym: Upper (PPLU #4) + Daily Run',
+            focusTheme: 'Study: Final Elect Lec 6 • Solve: Final Math Sheet 4 & Physics Sheet 5',
+            blocks: [
+              { time: '05:15 – 06:00', title: 'Fajr Prayer in the Mosque', category: 'spiritual', duration: '45m', taskIds: [] },
+              { time: '06:00 – 06:35', title: 'Daily Morning Run', category: 'fitness', duration: '35m', taskIds: [] },
+              { time: '07:30 – 09:00', title: '[STUDY] Final Elect Lecture 6 (1.5h)', category: 'study', subject: 'Elect', hours6: 1.5, hours8: 1.5, taskIds: ['elect-lec-6'] },
+              { time: '09:15 – 11:15', title: '[SOLVE] Final Math Sheet 4 (2.0h — All Math Sheets Done!)', category: 'study', subject: 'Math', hours6: 2.0, hours8: 2.0, taskIds: ['math-sh-4'] },
+              { time: '12:30 – 14:30', title: '[SOLVE] Physics Sheet 5 (2.0h)', category: 'study', subject: 'Physics', hours6: 2.0, hours8: 2.0, taskIds: ['phys-sh-5'] },
+              { time: '16:30 – 17:45', title: 'Gym — Upper Body', category: 'fitness', duration: '1h 15m', taskIds: [] }
+            ]
+          },
+          {
+            key: 'Thu',
+            label: 'Thursday (W2)',
+            short: 'Thu',
+            trainingBadge: 'Daily Run Only (Gym & Squash Rest)',
+            focusTheme: 'Study: Final Physics Lec 7 • Solve: Elect Sheets 5 & 6 + Math Tut 6',
+            blocks: [
+              { time: '05:15 – 06:00', title: 'Fajr Prayer in the Mosque', category: 'spiritual', duration: '45m', taskIds: [] },
+              { time: '06:00 – 06:40', title: 'Daily Morning Run', category: 'fitness', duration: '40m', taskIds: [] },
+              { time: '07:30 – 09:00', title: '[STUDY] Final Physics Lecture 7 (1.5h — All Lectures Done!)', category: 'study', subject: 'Physics', hours6: 1.5, hours8: 1.5, taskIds: ['phys-lec-7'] },
+              { time: '09:15 – 11:15', title: '[SOLVE] Elect Sheet 5 (2.0h)', category: 'study', subject: 'Elect', hours6: 2.0, hours8: 2.0, taskIds: ['elect-sh-5'] },
+              { time: '12:30 – 14:30', title: '[SOLVE] Final Elect Sheet 6 (2.0h — All Elect Done!)', category: 'study', subject: 'Elect', hours6: 1.5, hours8: 2.0, taskIds: ['elect-sh-6'] },
+              { time: '17:30 – 19:00', title: '[SOLVE] Math Tutorial 6 (1.5h in 8h mode / 1h in 6h)', category: 'study', subject: 'Math', hours6: 1.0, hours8: 1.5, taskIds: ['math-tut-6'] }
+            ]
+          },
+          {
+            key: 'Fri',
+            label: 'Friday (W2)',
+            short: 'Fri',
+            trainingBadge: 'Jumu’ah + Squash #2 + Daily Run',
+            focusTheme: 'Study: Active Formula & Concept Review • Solve: Physics Sheets 6–7 & Math Tut 7–10',
+            blocks: [
+              { time: '05:15 – 06:00', title: 'Fajr Prayer in the Mosque + Surah Al-Kahf', category: 'spiritual', duration: '45m', taskIds: [] },
+              { time: '06:00 – 06:35', title: 'Daily Morning Run', category: 'fitness', duration: '35m', taskIds: [] },
+              { time: '07:30 – 09:30', title: '[SOLVE] Physics Sheet 6 (2.0h)', category: 'study', subject: 'Physics', hours6: 2.0, hours8: 2.0, taskIds: ['phys-sh-6'] },
+              { time: '09:45 – 11:45', title: '[SOLVE] Final Physics Sheet 7 (2.0h — All Physics Done!)', category: 'study', subject: 'Physics', hours6: 1.5, hours8: 2.0, taskIds: ['phys-sh-7'] },
+              { time: '11:45 – 13:15', title: 'Jumu’ah Prayer in the Mosque', category: 'spiritual', duration: '1h 30m', taskIds: [] },
+              { time: '14:00 – 17:00', title: '[SOLVE] Math Tutorials 7 & 8 (2 × 1.5h = 3.0h)', category: 'study', subject: 'Math', hours6: 1.5, hours8: 3.0, taskIds: ['math-tut-7', 'math-tut-8'] },
+              { time: '17:30 – 18:45', title: 'Squash Session #2', category: 'fitness', duration: '1h 15m', taskIds: [] },
+              { time: '19:30 – 21:00', title: '[STUDY + SOLVE] Math Tutorials 9 & 10 Final Wrap-up (100% Done!)', category: 'study', subject: 'Math', hours6: 1.0, hours8: 1.0, taskIds: ['math-tut-9', 'math-tut-10'] }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Application State
+    const state = {
+      studyCap: 8,
+      activeWeek: 1,
+      activeTab: 'Sat',
+      completedIds: [],
+      expandedSubjects: { CS: true, Math: false, German: false, Elect: false, Physics: false },
+      roomKey: 'fajr-sprint-main'
+    };
+
+    // Firebase / Cloud Sync Setup
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeRoom = null;
+    let isApplyingRemoteUpdate = false;
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      if (!banner) return;
+      banner.textContent = msg;
+      banner.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.add('opacity-0', 'pointer-events-none');
+      }, 2800);
+    }
+
+    function updateSyncStatusUI(status, text) {
+      const dot = document.getElementById('syncStatusDot');
+      const label = document.getElementById('syncStatusText');
+      if (!dot || !label) return;
+      label.textContent = text;
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        status === 'synced' ? 'bg-emerald-400' :
+        status === 'syncing' ? 'bg-amber-400 animate-ping' :
+        'bg-slate-400'
+      );
+    }
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          updateSyncStatusUI('offline', 'Local Session');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        subscribeToSyncRoom(state.roomKey);
+      } catch (err) {
+        console.warn('Cloud sync unavailable, running in local mode:', err);
+        updateSyncStatusUI('offline', 'Local Mode');
+      }
+    }
+
+    async function pushStateToCloud() {
+      if (!db || !currentUser || isApplyingRemoteUpdate) return;
+      try {
+        updateSyncStatusUI('syncing', 'Saving...');
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'schedules', state.roomKey);
+        await setDoc(docRef, {
+          studyCap: state.studyCap,
+          activeWeek: state.activeWeek,
+          activeTab: state.activeTab,
+          completedIds: state.completedIds,
+          updatedAt: Date.now()
+        }, { merge: true });
+        updateSyncStatusUI('synced', `Synced: ${state.roomKey}`);
+      } catch (err) {
+        console.warn('Failed to push state:', err);
+        updateSyncStatusUI('offline', 'Sync Retry');
+      }
+    }
+
+    function subscribeToSyncRoom(roomKey) {
+      if (!db || !currentUser || !roomKey) return;
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+
+      updateSyncStatusUI('syncing', 'Connecting...');
+      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'schedules', roomKey);
+
+      unsubscribeRoom = onSnapshot(
+        docRef,
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            isApplyingRemoteUpdate = true;
+            state.studyCap = data.studyCap === 6 ? 6 : 8;
+            state.activeWeek = data.activeWeek === 2 ? 2 : 1;
+            state.activeTab = data.activeTab || state.activeTab;
+            state.completedIds = Array.isArray(data.completedIds) ? data.completedIds : [];
+            renderAll();
+            isApplyingRemoteUpdate = false;
+          } else {
+            pushStateToCloud();
+          }
+          updateSyncStatusUI('synced', `Synced: ${roomKey}`);
+        },
+        (err) => {
+          console.warn('Snapshot error:', err);
+          updateSyncStatusUI('offline', 'Offline');
+        }
+      );
+    }
+
+    // Core Helpers
+    function toggleItemCompletion(id) {
+      const idx = state.completedIds.indexOf(id);
+      if (idx >= 0) {
+        state.completedIds.splice(idx, 1);
+      } else {
+        state.completedIds.push(id);
+      }
+      renderAll();
+      pushStateToCloud();
+    }
+
+    function getActiveWeekObj() {
+      return MULTI_WEEK_SCHEDULE.find(w => w.week === state.activeWeek) || MULTI_WEEK_SCHEDULE[0];
+    }
+
+    function getDayStudyHours(dayObj) {
+      return dayObj.blocks
+        .filter(b => b.category === 'study')
+        .reduce((sum, b) => sum + (state.studyCap === 6 ? b.hours6 : b.hours8), 0);
+    }
+
+    function updateHeaderControls() {
+      const btn6 = document.getElementById('cap6Btn');
+      const btn8 = document.getElementById('cap8Btn');
+      const label = document.getElementById('capModeLabel');
+      const badge = document.getElementById('estimatedFinishBadge');
+
+      if (state.studyCap === 6) {
+        btn6.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 shadow transition-all duration-200 cursor-pointer';
+        btn8.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all duration-200 cursor-pointer';
+        label.textContent = '6h Max • Study + Solve Daily (91h Total)';
+        label.className = 'text-sm font-bold text-sky-400 mt-0.5';
+        badge.textContent = '~15 Days (2.1 Wks)';
+      } else {
+        btn8.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-400 text-slate-950 shadow transition-all duration-200 cursor-pointer';
+        btn6.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all duration-200 cursor-pointer';
+        label.textContent = '8h Max • Study + Solve Daily (91h Total)';
+        label.className = 'text-sm font-bold text-emerald-400 mt-0.5';
+        badge.textContent = '14 Days (2 Wks)';
+      }
+
+      const w1Btn = document.getElementById('week1Btn');
+      const w2Btn = document.getElementById('week2Btn');
+      const wSub = document.getElementById('weekSubtitle');
+      const activeWeekObj = getActiveWeekObj();
+      if (wSub) wSub.textContent = activeWeekObj.label;
+
+      if (state.activeWeek === 1) {
+        w1Btn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition cursor-pointer';
+        w2Btn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800 transition cursor-pointer';
+      } else {
+        w2Btn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-400 text-slate-950 transition cursor-pointer';
+        w1Btn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800 transition cursor-pointer';
+      }
+    }
+
+    function renderOverallProgress() {
+      const total = BACKLOG_ITEMS.length;
+      const done = state.completedIds.length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('overallProgressText').textContent = `${done} / ${total} Done (${pct}%)`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const container = document.getElementById('subjectSummaryList');
+      container.innerHTML = '';
+
+      Object.keys(SUBJECT_META).forEach(subj => {
+        const meta = SUBJECT_META[subj];
+        const items = BACKLOG_ITEMS.filter(i => i.subject === subj);
+        const doneCount = items.filter(i => state.completedIds.includes(i.id)).length;
+        const pct = Math.round((doneCount / items.length) * 100);
+        const isExpanded = !!state.expandedSubjects[subj];
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'rounded-xl bg-slate-950/75 border border-slate-800/90 p-3.5 space-y-2.5';
+
+        const headerBtn = document.createElement('button');
+        headerBtn.type = 'button';
+        headerBtn.className = 'w-full text-left space-y-2 cursor-pointer';
+        headerBtn.innerHTML = `
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span class="font-semibold ${meta.text}">${meta.label}</span>
+            <span class="font-mono text-slate-300">${doneCount}/${items.length}</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
+            <div class="h-full ${meta.color} transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        `;
+        headerBtn.addEventListener('click', () => {
+          state.expandedSubjects[subj] = !state.expandedSubjects[subj];
+          renderSidebar();
+        });
+
+        wrapper.appendChild(headerBtn);
+
+        if (isExpanded) {
+          const list = document.createElement('div');
+          list.className = 'pt-2 border-t border-slate-800/80 space-y-1.5 max-h-52 overflow-y-auto pr-1';
+          items.forEach(item => {
+            const checked = state.completedIds.includes(item.id);
+            const row = document.createElement('label');
+            row.className = 'flex items-center gap-2.5 text-xs py-1 px-1.5 rounded-lg hover:bg-slate-900/90 cursor-pointer';
+            row.innerHTML = `
+              <input type="checkbox" ${checked ? 'checked' : ''} class="rounded border-slate-700 bg-slate-900 text-sky-400 focus:ring-0 cursor-pointer" />
+              <span class="${checked ? 'line-through text-slate-500' : 'text-slate-300'}">${item.title}</span>
+            `;
+            row.querySelector('input').addEventListener('change', () => toggleItemCompletion(item.id));
+            list.appendChild(row);
+          });
+          wrapper.appendChild(list);
+        }
+
+        container.appendChild(wrapper);
+      });
+    }
+
+    function renderDayTabs() {
+      const container = document.getElementById('dayTabsContainer');
+      container.innerHTML = '';
+      const weekObj = getActiveWeekObj();
+
+      weekObj.days.forEach(day => {
+        const hrs = getDayStudyHours(day);
+        const isActive = state.activeTab === day.key;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isActive
+          ? 'px-3.5 py-2 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs sm:text-sm shrink-0 shadow transition cursor-pointer'
+          : 'px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 font-semibold text-xs sm:text-sm border border-slate-800 shrink-0 transition cursor-pointer';
+        btn.innerHTML = `<span>${day.short}</span> <span class="font-mono text-[11px] opacity-80">(${hrs.toFixed(1)}h)</span>`;
+        btn.addEventListener('click', () => {
+          state.activeTab = day.key;
+          renderDayTabs();
+          renderScheduleContent();
+          pushStateToCloud();
+        });
+        container.appendChild(btn);
+      });
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      const isAll = state.activeTab === 'ALL';
+      allBtn.className = isAll
+        ? 'px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shrink-0 shadow transition cursor-pointer'
+        : 'px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 font-semibold text-xs sm:text-sm border border-slate-800 shrink-0 transition cursor-pointer';
+      allBtn.textContent = 'Full Week';
+      allBtn.addEventListener('click', () => {
+        state.activeTab = 'ALL';
+        renderDayTabs();
+        renderScheduleContent();
+        pushStateToCloud();
+      });
+      container.appendChild(allBtn);
+    }
+
+    function renderScheduleContent() {
+      const container = document.getElementById('scheduleContentArea');
+      container.innerHTML = '';
+      const weekObj = getActiveWeekObj();
+      const daysToShow = state.activeTab === 'ALL'
+        ? weekObj.days
+        : weekObj.days.filter(d => d.key === state.activeTab);
+
+      daysToShow.forEach((day, dIdx) => {
+        const totalHrs = getDayStudyHours(day);
+        const capRatio = Math.min(100, Math.round((totalHrs / state.studyCap) * 100));
+
+        const card = document.createElement('section');
+        card.className = 'glass-panel rounded-2xl p-5 sm:p-6 shadow-xl animate-card space-y-4';
+        card.style.animationDelay = `${dIdx * 45}ms`;
+
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800/80">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-lg sm:text-xl font-extrabold text-white">${day.label}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
+                  ${day.trainingBadge}
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">${day.focusTheme}</p>
+            </div>
+            <div class="sm:text-right shrink-0">
+              <div class="font-mono text-sm font-bold text-sky-400">${totalHrs.toFixed(1)}h / ${state.studyCap}.0h Max</div>
+              <div class="w-32 h-2 rounded-full bg-slate-900 overflow-hidden mt-1.5 sm:ml-auto">
+                <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400" style="width: ${capRatio}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const timeline = document.createElement('div');
+        timeline.className = 'space-y-2.5';
+
+        day.blocks.forEach(block => {
+          const isStudy = block.category === 'study';
+          const isSpiritual = block.category === 'spiritual';
+          const blockHrs = isStudy ? (state.studyCap === 6 ? block.hours6 : block.hours8) : null;
+          const allTasksDone = block.taskIds && block.taskIds.length > 0 && block.taskIds.every(id => state.completedIds.includes(id));
+
+          const row = document.createElement('div');
+          row.className = `rounded-xl p-3.5 border transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            isSpiritual
+              ? 'bg-amber-500/10 border-amber-400/25'
+              : isStudy
+                ? 'bg-slate-950/80 border-slate-800/90 hover:border-sky-500/40'
+                : 'bg-emerald-500/10 border-emerald-400/25'
+          }`;
+
+          const left = document.createElement('div');
+          left.className = 'flex items-start sm:items-center gap-3';
+
+          if (block.taskIds && block.taskIds.length > 0) {
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = allTasksDone;
+            cb.className = 'mt-1 sm:mt-0 w-4 h-4 rounded border-slate-600 bg-slate-900 text-sky-400 focus:ring-0 cursor-pointer shrink-0';
+            cb.addEventListener('change', () => {
+              const targetDone = !allTasksDone;
+              block.taskIds.forEach(tid => {
+                const exists = state.completedIds.includes(tid);
+                if (targetDone && !exists) state.completedIds.push(tid);
+                if (!targetDone && exists) state.completedIds.splice(state.completedIds.indexOf(tid), 1);
+              });
+              renderAll();
+              pushStateToCloud();
+            });
+            left.appendChild(cb);
+          }
+
+          const info = document.createElement('div');
+          const badgeHtml = isStudy && block.subject
+            ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold border ${SUBJECT_META[block.subject].badge}">${block.subject}</span>`
+            : `<span class="px-2 py-0.5 rounded text-[10px] font-bold ${isSpiritual ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">${isSpiritual ? 'Prayer' : 'Training'}</span>`;
+
+          info.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-xs text-slate-400">${block.time}</span>
+              ${badgeHtml}
+            </div>
+            <div class="text-sm font-semibold mt-1 ${allTasksDone ? 'line-through text-slate-500' : 'text-slate-100'}">
+              ${block.title}
+            </div>
+          `;
+          left.appendChild(info);
+
+          const right = document.createElement('div');
+          right.className = 'font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 self-start sm:self-center shrink-0';
+          right.textContent = isStudy ? `${blockHrs.toFixed(1)}h` : block.duration;
+
+          row.appendChild(left);
+          row.appendChild(right);
+          timeline.appendChild(row);
+        });
+
+        card.appendChild(timeline);
+        container.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      updateHeaderControls();
+      renderOverallProgress();
+      renderSidebar();
+      renderDayTabs();
+      renderScheduleContent();
+    }
+
+    // Event Listeners
+    document.getElementById('cap6Btn').addEventListener('click', () => {
+      state.studyCap = 6;
+      renderAll();
+      pushStateToCloud();
+    });
+
+    document.getElementById('cap8Btn').addEventListener('click', () => {
+      state.studyCap = 8;
+      renderAll();
+      pushStateToCloud();
+    });
+
+    document.getElementById('week1Btn').addEventListener('click', () => {
+      state.activeWeek = 1;
+      renderAll();
+      pushStateToCloud();
+    });
+
+    document.getElementById('week2Btn').addEventListener('click', () => {
+      state.activeWeek = 2;
+      renderAll();
+      pushStateToCloud();
+    });
+
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      state.completedIds = [];
+      renderAll();
+      pushStateToCloud();
+      showToast('Progress cleared.');
+    });
+
+    // Pomodoro 50/10 Focus Timer
+    let timerSeconds = 50 * 60;
+    let timerInterval = null;
+    document.getElementById('pomodoroToggleBtn').addEventListener('click', () => {
+      const actionLabel = document.getElementById('timerActionLabel');
+      const display = document.getElementById('timerDisplay');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        actionLabel.textContent = 'Start';
+      } else {
+        actionLabel.textContent = 'Pause';
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          if (timerSeconds <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = 50 * 60;
+            actionLabel.textContent = 'Start';
+            showToast('50-minute focus block complete! Take a 10-minute break.');
+          }
+          const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+          const s = String(timerSeconds % 60).padStart(2, '0');
+          display.textContent = `${m}:${s}`;
+        }, 1000);
+      }
+    });
+
+    // Cloud Sync Modal Controls
+    const syncModal = document.getElementById('syncModal');
+    const syncRoomInput = document.getElementById('syncRoomInput');
+    const backupCodeBox = document.getElementById('backupCodeBox');
+
+    document.getElementById('openSyncModalBtn').addEventListener('click', () => {
+      syncRoomInput.value = state.roomKey;
+      backupCodeBox.value = JSON.stringify({
+        studyCap: state.studyCap,
+        activeWeek: state.activeWeek,
+        completedIds: state.completedIds
+      });
+      syncModal.classList.remove('hidden');
+    });
+
+    document.getElementById('closeSyncModalBtn').addEventListener('click', () => {
+      syncModal.classList.add('hidden');
+    });
+
+    document.getElementById('saveSyncRoomBtn').addEventListener('click', () => {
+      const cleaned = syncRoomInput.value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+      if (!cleaned) {
+        showToast('Enter a valid sync room key.');
+        return;
+      }
+      state.roomKey = cleaned;
+      subscribeToSyncRoom(cleaned);
+      document.getElementById('syncModalStatus').textContent = `Connected to "${cleaned}" — open this same key on your iPad & laptop.`;
+      showToast(`Connected to sync room: ${cleaned}`);
+    });
+
+    document.getElementById('copyBackupCodeBtn').addEventListener('click', () => {
+      backupCodeBox.select();
+      document.execCommand('copy');
+      showToast('Backup code copied!');
+    });
+
+    document.getElementById('restoreBackupBtn').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(backupCodeBox.value.trim());
+        if (Array.isArray(parsed.completedIds)) {
+          state.completedIds = parsed.completedIds;
+          if (parsed.studyCap === 6 || parsed.studyCap === 8) state.studyCap = parsed.studyCap;
+          if (parsed.activeWeek === 1 || parsed.activeWeek === 2) state.activeWeek = parsed.activeWeek;
+          renderAll();
+          pushStateToCloud();
+          showToast('Schedule progress restored!');
+        }
+      } catch (e) {
+        showToast('Invalid backup code format.');
+      }
+    });
+
+    // Boot
+    renderAll();
+    initCloudSync();
+  </script>
+</body>
+</html>
